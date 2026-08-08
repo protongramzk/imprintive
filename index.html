@@ -17,10 +17,15 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 
-  <!-- Export Libraries: html2canvas, dom-to-image, jsPDF -->
+  <!-- Core Cassava Tokens Design System CSS -->
+  <link rel="stylesheet" href="css/cassava.css">
+
+  <!-- Export & ZIP Utilities -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
 
   <!-- CodeMirror JS Core & Modes -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -28,658 +33,331 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-
-  <style>
-    :root {
-      /* Expressive Orange Theme Palette */
-      --md-sys-color-background: #181210;
-      --md-sys-color-surface: #241c18;
-      --md-sys-color-surface-variant: #322520;
-      --md-sys-color-primary: #ff8c5a;
-      --md-sys-color-on-primary: #461400;
-      --md-sys-color-primary-container: #652200;
-      --md-sys-color-on-primary-container: #ffdbd1;
-      --border-color: #533e36;
-      --text-main: #f5dfd8;
-      --text-muted: #a68e85;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    body {
-      background-color: var(--md-sys-color-background);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      gap: 20px;
-      min-height: 100vh;
-    }
-
-    /* Header Bar */
-    header {
-      width: 100%;
-      max-width: 1000px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-title h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--md-sys-color-primary);
-      letter-spacing: -0.5px;
-    }
-
-    .brand-badge {
-      background: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 100px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* Main Container Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 24px;
-      width: 100%;
-      max-width: 1000px;
-    }
-
-    @media (max-width: 850px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Canvas Section */
-    .preview-section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .preview-box {
-      width: 360px;
-      height: 360px;
-      background: var(--md-sys-color-surface);
-      border: 2px solid var(--md-sys-color-primary);
-      border-radius: 28px;
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
-      touch-action: manipulation;
-    }
-
-    #renderTarget {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Export Actions Bar */
-    .export-bar {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      max-width: 360px;
-    }
-
-    .btn-export {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--md-sys-color-surface-variant);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      min-height: 44px; /* Touch target size */
-      transition: all 0.2s ease;
-    }
-
-    .btn-export:hover, .btn-export:active {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      border-color: var(--md-sys-color-primary);
-    }
-
-    /* Editor Section */
-    .editor-section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    /* Controls Bar & Mode Switcher */
-    .mode-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--md-sys-color-surface);
-      padding: 6px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-    }
-
-    .tab-group {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      min-height: 40px;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .tab-btn.active {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-    }
-
-    /* CodeMirror Custom Touch-Friendly Styling */
-    .editor-wrapper {
-      background: #141210;
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      overflow: hidden;
-      height: 380px;
-      position: relative;
-    }
-
-    .editor-instance {
-      display: none;
-      height: 100%;
-    }
-
-    .editor-instance.active {
-      display: block;
-    }
-
-    .CodeMirror {
-      height: 380px !important;
-      font-family: 'Fira Code', monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      background: #1b1715 !important;
-      color: #f5dfd8 !important;
-      padding: 8px 0;
-    }
-
-    /* Touch optimizations for CodeMirror */
-    .CodeMirror-scroll {
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 20px;
-    }
-
-    .CodeMirror-gutters {
-      background: #141210 !important;
-      border-right: 1px solid var(--border-color) !important;
-    }
-
-    .CodeMirror-selected {
-      background: var(--md-sys-color-primary-container) !important;
-    }
-  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header>
-    <div class="brand-title">
-      <span class="material-symbols-outlined" style="color: var(--md-sys-color-primary); font-size: 32px;">auto_awesome</span>
-      <h1>Imprintive</h1>
-      <span class="brand-badge">Expressive UI</span>
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header>
+      <div class="brand-wrapper" id="brandLogoNav" style="cursor: pointer;">
+        <span class="material-symbols-outlined" style="color: var(--accent-primary); font-size: 32px;">auto_awesome</span>
+        <h1 id="projectTitleHeader" data-i18n="dashboardTitle">Cassava UI Design System</h1>
+        <span class="locale-badge" id="currentLangBadge">ID</span>
+      </div>
+
+      <div class="action-control-group">
+        <!-- Locale picker -->
+        <select id="langPicker" class="input-field" onchange="setLocale(this.value)" style="padding: 6px 12px; min-height: 36px; border-radius: 8px;">
+          <option value="US">English (US)</option>
+          <option value="ID">Bahasa Indonesia (ID)</option>
+          <option value="JP">日本語 (JP)</option>
+          <option value="CN">中文 (CN)</option>
+        </select>
+
+        <button class="btn btn-primary" onclick="CassavaApp.openModal('modalProjects')">
+          <span class="material-symbols-outlined">grid_view</span>
+          <span data-i18n="btnDashboard">Home Dashboard</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKBENCH GRID -->
+    <div class="workbench-grid">
+
+      <!-- LEFT PANEL: Dynamic Control Panel -->
+      <div class="panel left-panel">
+        <div class="panel-header">
+          <h3 data-i18n="lblTheme">Ambient Theme</h3>
+        </div>
+        <div class="panel-body">
+          <!-- Density Toggle -->
+          <div class="config-row">
+            <label data-i18n="lblDensity">Density</label>
+            <div class="config-options">
+              <button class="config-option active" data-density-opt="Default" onclick="CassavaApp.applyDensity('Default')" data-i18n="densityDefault">Default</button>
+              <button class="config-option" data-density-opt="Compact" onclick="CassavaApp.applyDensity('Compact')" data-i18n="densityCompact">Compact</button>
+              <button class="config-option" data-density-opt="Comfortable" onclick="CassavaApp.applyDensity('Comfortable')" data-i18n="densityComfortable">Comfortable</button>
+            </div>
+          </div>
+
+          <!-- Radius Toggle -->
+          <div class="config-row">
+            <label data-i18n="lblRadius">Border Radius</label>
+            <div class="config-options" style="flex-wrap: wrap; height: auto;">
+              <button class="config-option" data-radius-opt="Sharp" onclick="CassavaApp.applyRadius('Sharp')" data-i18n="radiusSharp" style="padding: 4px;">Sharp</button>
+              <button class="config-option" data-radius-opt="Small" onclick="CassavaApp.applyRadius('Small')" data-i18n="radiusSmall" style="padding: 4px;">Small</button>
+              <button class="config-option active" data-radius-opt="Medium" onclick="CassavaApp.applyRadius('Medium')" data-i18n="radiusMedium" style="padding: 4px;">Medium</button>
+              <button class="config-option" data-radius-opt="Large" onclick="CassavaApp.applyRadius('Large')" data-i18n="radiusLarge" style="padding: 4px;">Large</button>
+              <button class="config-option" data-radius-opt="Pill" onclick="CassavaApp.applyRadius('Pill')" data-i18n="radiusPill" style="padding: 4px;">Pill</button>
+            </div>
+          </div>
+
+          <!-- Ambient Scheme Toggle -->
+          <div class="config-row">
+            <label data-i18n="lblTheme">Ambient Theme</label>
+            <div class="config-options">
+              <button class="config-option active" data-theme-opt="Dark" onclick="CassavaApp.applyTheme('Dark')" data-i18n="themeDark">Dark</button>
+              <button class="config-option" data-theme-opt="Light" onclick="CassavaApp.applyTheme('Light')" data-i18n="themeLight">Light</button>
+            </div>
+          </div>
+
+          <!-- Accent Palette Toggle -->
+          <div class="config-row">
+            <label data-i18n="lblPalette">Accent Palette</label>
+            <div class="palette-grid">
+              <button class="palette-btn active" data-palette-opt="Slate" onclick="CassavaApp.applyPalette('Slate')" style="background: #94a3b8;" title="Slate"></button>
+              <button class="palette-btn" data-palette-opt="Orange" onclick="CassavaApp.applyPalette('Orange')" style="background: #ff8c5a;" title="Orange"></button>
+              <button class="palette-btn" data-palette-opt="Emerald" onclick="CassavaApp.applyPalette('Emerald')" style="background: #34d399;" title="Emerald"></button>
+              <button class="palette-btn" data-palette-opt="Ocean" onclick="CassavaApp.applyPalette('Ocean')" style="background: #38bdf8;" title="Ocean"></button>
+              <button class="palette-btn" data-palette-opt="Lavender" onclick="CassavaApp.applyPalette('Lavender')" style="background: #c084fc;" title="Lavender"></button>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--bg-border);">
+
+          <!-- Manage CDN button -->
+          <button class="btn btn-primary" onclick="CassavaApp.openModal('modalCDNReferences')" style="width: 100%; justify-content: center;">
+            <span class="material-symbols-outlined">language</span>
+            <span data-i18n="btnManageCDN">Manage Stylesheets</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTER VIEWPORT: Live Canvas Sandbox -->
+      <div class="canvas-viewport">
+        <div class="canvas-outer-wrapper">
+          <div class="canvas-container" id="captureTarget">
+            <!-- Dynamic imports inside render target -->
+            <div id="dynamicImports"></div>
+            <!-- Dynamic SASS-like compiled CSS -->
+            <style id="compiledStyle"></style>
+            <!-- Dynamic nested elements render target -->
+            <div id="renderTarget"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Integrated Code Editors -->
+      <div class="panel right-panel">
+        <div class="editor-wrapper">
+          <!-- Editor Tabs switcher -->
+          <div class="editor-tabs">
+            <button class="editor-tab active" data-tab="aio" onclick="CassavaApp.switchEditorTab('aio')" data-i18n="tabAio">AIO</button>
+            <button class="editor-tab" data-tab="def" onclick="CassavaApp.switchEditorTab('def')" data-i18n="tabDef">DEF</button>
+            <button class="editor-tab" data-tab="view" onclick="CassavaApp.switchEditorTab('view')" data-i18n="tabView">VIEW</button>
+            <button class="editor-tab" data-tab="style" onclick="CassavaApp.switchEditorTab('style')" data-i18n="tabStyle">STYLE</button>
+          </div>
+
+          <!-- CodeMirror Containers -->
+          <div id="wrapper-aio" class="editor-instance active">
+            <textarea id="code-aio"></textarea>
+          </div>
+          <div id="wrapper-def" class="editor-instance">
+            <textarea id="code-def"></textarea>
+          </div>
+          <div id="wrapper-view" class="editor-instance">
+            <textarea id="code-view"></textarea>
+          </div>
+          <div id="wrapper-style" class="editor-instance">
+            <textarea id="code-style"></textarea>
+          </div>
+        </div>
+      </div>
+
     </div>
-  </header>
 
-  <!-- Main Content Grid -->
-  <div class="main-grid">
-
-    <!-- Left Column: Canvas & Export Controls -->
-    <div class="preview-section">
-      <div class="preview-box" id="captureTarget">
-        <!-- Dynamic Imported Fonts/CSS -->
-        <div id="dynamicImports"></div>
-        <!-- Dynamic Style compiled from STYLE -->
-        <style id="compiledStyle"></style>
-        <!-- Dynamic Rendered DOM from VIEW -->
-        <div id="renderTarget"></div>
+    <!-- BOTTOM NAVIGATION BAR LAYOUT -->
+    <div class="bottom-nav-container">
+      <!-- Top Bottom: Page Tab slide selector -->
+      <div class="tab-page-bar" id="tabPageBar">
+        <!-- Generated Dynamically by App.js -->
       </div>
 
-      <!-- Export Actions Bar (Save to PNG, SVG, PDF) -->
-      <div class="export-bar">
-        <button class="btn-export" onclick="exportPNG()">
-          <span class="material-symbols-outlined" style="font-size:18px;">image</span> PNG
-        </button>
-        <button class="btn-export" onclick="exportSVG()">
-          <span class="material-symbols-outlined" style="font-size:18px;">code</span> SVG
-        </button>
-        <button class="btn-export" onclick="exportPDF()">
-          <span class="material-symbols-outlined" style="font-size:18px;">picture_as_pdf</span> PDF
-        </button>
-      </div>
-    </div>
+      <!-- Bottom Bottom: Quick trigger controllers -->
+      <div class="action-control-bar">
+        <div class="action-control-group">
+          <button onclick="CassavaApp.openModal('modalProjects')">
+            <span class="material-symbols-outlined">menu</span>
+            <span data-i18n="btnDashboard">Dashboard</span>
+          </button>
+          <button onclick="CassavaApp.openModal('modalChangeSize')">
+            <span class="material-symbols-outlined">aspect_ratio</span>
+            <span data-i18n="btnChangeSize">Change Size</span>
+          </button>
+        </div>
 
-    <!-- Right Column: Code Editors -->
-    <div class="editor-section">
-      <!-- Mode Switcher & Tab Toolbar -->
-      <div class="mode-toolbar">
-        <div class="tab-group" id="editorTabs">
-          <button class="tab-btn active" data-mode="aio" onclick="switchTab('aio')">AIO (Single)</button>
-          <button class="tab-btn" data-mode="def" onclick="switchTab('def')">DEF</button>
-          <button class="tab-btn" data-mode="view" onclick="switchTab('view')">VIEW</button>
-          <button class="tab-btn" data-mode="style" onclick="switchTab('style')">STYLE</button>
-        </div>
-      </div>
+        <div class="action-control-group">
+          <!-- Active page simple PNG export -->
+          <button class="btn btn-primary" onclick="ExportEngine.exportSinglePNG(2)">
+            <span class="material-symbols-outlined">image</span> PNG
+          </button>
+          <button class="btn" onclick="ExportEngine.exportSingleSVG()">
+            <span class="material-symbols-outlined">code</span> SVG
+          </button>
+          <button class="btn" onclick="ExportEngine.exportSinglePDF()">
+            <span class="material-symbols-outlined">picture_as_pdf</span> PDF
+          </button>
 
-      <!-- CodeMirror Wrappers -->
-      <div class="editor-wrapper">
-        <!-- Single AIO Instance -->
-        <div id="wrapper-aio" class="editor-instance active">
-          <textarea id="code-aio"></textarea>
-        </div>
-        <!-- Tabbed Instances -->
-        <div id="wrapper-def" class="editor-instance">
-          <textarea id="code-def"></textarea>
-        </div>
-        <div id="wrapper-view" class="editor-instance">
-          <textarea id="code-view"></textarea>
-        </div>
-        <div id="wrapper-style" class="editor-instance">
-          <textarea id="code-style"></textarea>
+          <button class="btn btn-primary" onclick="CassavaApp.openModal('modalExportEngine')">
+            <span class="material-symbols-outlined">ios_share</span>
+            <span data-i18n="btnExport">Export Multi-Format</span>
+          </button>
         </div>
       </div>
     </div>
 
   </div>
 
-  <script>
-    // --- Initial Template Content ---
-    const initialAIOText = `{#DEF#}
-font "Plus Jakarta Sans"
-css "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+  <!-- DIALOG MODAL: Multi-Project Management Dashboard -->
+  <div class="modal-overlay" id="modalProjects">
+    <div class="modal-content" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 data-i18n="modalProjects">Multi-Project Management Dashboard</h3>
+        <button class="btn" style="min-height: auto; padding: 4px;" onclick="CassavaApp.closeModal('modalProjects')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- New Project Form -->
+        <div style="display: flex; gap: var(--space-l1);">
+          <input type="text" id="newProjectNameInput" class="input-field" style="flex: 1;" placeholder="Nama Proyek Desain..." data-i18n-placeholder="projectPlaceholder">
+          <button class="btn btn-primary" id="btnSubmitCreateProject" data-i18n="btnNewProject">New Project</button>
+        </div>
 
-{#VIEW#}
-.card
-  .badge
-    i.material-symbols-outlined local_fire_department
-    span Imprintive Orange
-  .hero-title Expressive Dark
-  .desc Material 3 Expressive UI Engine powered by CodeMirror & Orange Palette
-  .action-row
-    .btn-primary Explore
-    .btn-icon
-      i.material-symbols-outlined bookmark
+        <hr style="border: none; border-top: 1px solid var(--bg-border);">
 
-{#STYLE#}
-.card
-  background #281a14
-  padding 28px
-  display flex
-  flex-direction column
-  justify-content space-between
-  height 100%
-  font-family Plus Jakarta Sans, sans-serif
-  box-sizing border-box
-  border 1px solid #532310
+        <!-- IndexedDB project listings grid -->
+        <div class="project-grid" id="projectListGrid">
+          <!-- Populated Dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
 
-.badge
-  display inline-flex
-  align-items center
-  gap 6px
-  background #55200c
-  color #ffdbd1
-  padding 6px 14px
-  border-radius 100px
-  font-size 12px
-  font-weight 600
-  width fit-content
+  <!-- DIALOG MODAL: Canvas Resizer System -->
+  <div class="modal-overlay" id="modalChangeSize">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 data-i18n="modalChangeSize">Canvas Resizer System</h3>
+        <button class="btn" style="min-height: auto; padding: 4px;" onclick="CassavaApp.closeModal('modalChangeSize')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-grid">
+          <div class="size-preset-btn active" data-size="360:360">
+            <strong>1:1 (Square)</strong>
+            <span>360 x 360 px</span>
+          </div>
+          <div class="size-preset-btn" data-size="360:720">
+            <strong>1:2 (Tall)</strong>
+            <span>360 x 720 px</span>
+          </div>
+          <div class="size-preset-btn" data-size="360:450">
+            <strong>4:5 (Portrait)</strong>
+            <span>360 x 450 px</span>
+          </div>
+          <div class="size-preset-btn" data-size="640:360">
+            <strong>16:9 (Slide)</strong>
+            <span>640 x 360 px</span>
+          </div>
+          <div class="size-preset-btn" data-size="360:640">
+            <strong>9:16 (Story)</strong>
+            <span>360 x 640 px</span>
+          </div>
+        </div>
 
-.hero-title
-  color #fbe0d8
-  font-size 26px
-  font-weight 800
-  line-height 1.2
-  margin-top 12px
+        <div style="display: flex; gap: var(--space-l1); align-items: center; margin-top: 10px;">
+          <div style="display: flex; flex-direction: column; flex: 1;">
+            <label style="font-size: 0.75rem; font-weight: bold;" data-i18n="lblCustomSize">Custom Width (px)</label>
+            <input type="number" id="customWidthInput" class="input-field" value="360">
+          </div>
+          <div style="display: flex; flex-direction: column; flex: 1;">
+            <label style="font-size: 0.75rem; font-weight: bold;" data-i18n="lblCustomSize">Custom Height (px)</label>
+            <input type="number" id="customHeightInput" class="input-field" value="360">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <!-- Apply buttons -->
+        <button class="btn" onclick="CassavaApp.handleApplyCanvasSize(false)" data-i18n="btnApplyCurrent">Apply to Current Page</button>
+        <button class="btn btn-primary" onclick="CassavaApp.handleApplyCanvasSize(true)" data-i18n="btnApplyAll">Apply to All Pages</button>
+      </div>
+    </div>
+  </div>
 
-.desc
-  color #d7c1b9
-  font-size 13px
-  line-height 1.5
+  <!-- DIALOG MODAL: Bulk & Multi-Format Export Engine -->
+  <div class="modal-overlay" id="modalExportEngine">
+    <div class="modal-content" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3 data-i18n="modalExport">Bulk & Multi-Format Export Engine</h3>
+        <button class="btn" style="min-height: auto; padding: 4px;" onclick="CassavaApp.closeModal('modalExportEngine')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="config-row">
+          <label data-i18n="lblExportScale">PNG Render Scaling</label>
+          <div class="config-options" id="exportPNGScalerOptions">
+            <button class="config-option" onclick="document.querySelectorAll('#exportPNGScalerOptions .config-option').forEach(b => b.classList.remove('active')); this.classList.add('active');" data-scale="1">1X</button>
+            <button class="config-option active" onclick="document.querySelectorAll('#exportPNGScalerOptions .config-option').forEach(b => b.classList.remove('active')); this.classList.add('active');" data-scale="2">2X</button>
+            <button class="config-option" onclick="document.querySelectorAll('#exportPNGScalerOptions .config-option').forEach(b => b.classList.remove('active')); this.classList.add('active');" data-scale="4">4X</button>
+          </div>
+        </div>
 
-.action-row
-  display flex
-  align-items center
-  gap 12px
-  margin-top auto
+        <hr style="border: none; border-top: 1px solid var(--bg-border);">
 
-.btn-primary
-  background #ff8c5a
-  color #3b0e00
-  padding 12px 24px
-  border-radius 100px
-  font-weight bold
-  font-size 14px
-  flex 1
-  text-align center
+        <button class="btn btn-primary" onclick="ExportEngine.exportBulkPNG(CassavaApp.pagesState, CassavaApp.currentProject ? CassavaApp.currentProject.selected_size : '360:360', Number(document.querySelector('#exportPNGScalerOptions .config-option.active').dataset.scale))" style="width: 100%; justify-content: center; min-height: 44px;">
+          <span class="material-symbols-outlined">archive</span>
+          <span data-i18n="btnExportBulkPNG">Export Bulk PNG (ZIP)</span>
+        </button>
 
-.btn-icon
-  background #3e281f
-  color #ffdbd1
-  width 44px
-  height 44px
-  border-radius 50%
-  display flex
-  align-items center
-  justify-content center`;
+        <button class="btn btn-primary" onclick="ExportEngine.exportMultipagePDF(CassavaApp.pagesState, CassavaApp.currentProject ? CassavaApp.currentProject.selected_size : '360:360')" style="width: 100%; justify-content: center; min-height: 44px;">
+          <span class="material-symbols-outlined">picture_as_pdf</span>
+          <span data-i18n="btnExportMultipagePDF">Export Multipage PDF</span>
+        </button>
 
-    // --- State & Editors Handle ---
-    let currentMode = 'aio'; // 'aio' | 'def' | 'view' | 'style'
-    let cmAIO, cmDEF, cmVIEW, cmSTYLE;
-    let isSyncing = false;
+        <button class="btn btn-primary" onclick="ExportEngine.exportPresentationPPTX(CassavaApp.pagesState, CassavaApp.currentProject ? CassavaApp.currentProject.selected_size : '360:360')" style="width: 100%; justify-content: center; min-height: 44px;">
+          <span class="material-symbols-outlined">slideshow</span>
+          <span data-i18n="btnExportPresentationPPTX">Export Multi-slide PPTX</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
-    // --- 1. AIO PARSER (Splitter) ---
-    function parseAIO(rawText) {
-      const sections = { def: '', view: '', style: '' };
-      
-      const defMatch = rawText.match(/\{#DEF\#\}([\s\S]*?)(?=\{#VIEW\#\}|\{#STYLE\#\}|$)/i);
-      const viewMatch = rawText.match(/\{#VIEW\#\}([\s\S]*?)(?=\{#DEF\#\}|\{#STYLE\#\}|$)/i);
-      const styleMatch = rawText.match(/\{#STYLE\#\}([\s\S]*?)(?=\{#DEF\#\}|\{#STYLE\#\}|$)/i);
+  <!-- DIALOG MODAL: External CSS Framework Integrations -->
+  <div class="modal-overlay" id="modalCDNReferences">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 data-i18n="modalCDNTitle">External CSS Framework Integrations</h3>
+        <button class="btn" style="min-height: auto; padding: 4px;" onclick="CassavaApp.closeModal('modalCDNReferences')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: var(--space-l1);">
+          <input type="text" id="cdnUrlInput" class="input-field" placeholder="e.g. Bootstrap CDN link" data-i18n-placeholder="cdnInputPlaceholder">
+          <button class="btn btn-primary" onclick="CassavaApp.addCDNReference(document.getElementById('cdnUrlInput').value.trim()); document.getElementById('cdnUrlInput').value='';" data-i18n="btnAddCDN">Add CDN Reference</button>
+        </div>
 
-      if (defMatch) sections.def = defMatch[1].trim();
-      if (viewMatch) sections.view = viewMatch[1].trim();
-      if (styleMatch) sections.style = styleMatch[1].trim();
+        <hr style="border: none; border-top: 1px solid var(--bg-border);">
 
-      return sections;
-    }
+        <label style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted);" data-i18n="activeCDNsLabel">Active CDN Stylesheets:</label>
+        <div id="activeCDNList" style="display: flex; flex-direction: column; gap: var(--space-l0); margin-top: 6px;">
+          <!-- Active CSS Links populated Dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
 
-    function buildAIOFromTabs(def, view, style) {
-      return `{#DEF#}\n${def}\n\n{#VIEW#}\n${view}\n\n{#STYLE#}\n${style}`;
-    }
+  <!-- Core Module Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
 
-    // --- 2. ENHANCED DEFINITION ENGINE ({#DEF#}) ---
-    function processDefinitions(defText) {
-      const container = document.getElementById('dynamicImports');
-      container.innerHTML = '';
-      
-      const lines = defText.split('\n');
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        // Matches: font "URL_OR_NAME" OR font: "URL_OR_NAME" OR font URL_OR_NAME
-        const fontMatch = trimmed.match(/^font\s*[:\s]?\s*["']?([^"']+)["']?$/i);
-        // Matches: css "URL" OR css: "URL" OR css URL
-        const cssMatch = trimmed.match(/^css\s*[:\s]?\s*["']?([^"']+)["']?$/i);
-
-        if (fontMatch) {
-          let val = fontMatch[1].trim();
-          let url = val;
-          // If pure font name is provided instead of full Google Font URL
-          if (!val.startsWith('http://') && !val.startsWith('https://')) {
-            const fontName = val.replace(/\s+/g, '+');
-            url = `https://fonts.googleapis.com/css2?family=${fontName}:wght@400;600;700;800&display=swap`;
-          }
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = url;
-          container.appendChild(link);
-        } 
-        else if (cssMatch) {
-          const url = cssMatch[1].trim();
-          const link = document.createElement('link');
-          link.rel = 'stylesheet';
-          link.href = url;
-          container.appendChild(link);
-        }
-      });
-    }
-
-    // --- 3. SASS-LIKE PARSER ({#STYLE#}) ---
-    function parseSassLike(code) {
-      const lines = code.split('\n');
-      let cssResult = '';
-      let currentSelector = '';
-
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith('//')) return;
-
-        if (trimmed.startsWith('.') || trimmed.startsWith('#') || !trimmed.includes(' ')) {
-          if (currentSelector) cssResult += '}\n';
-          currentSelector = trimmed;
-          cssResult += `${currentSelector} {\n`;
-        } else {
-          const spaceIndex = trimmed.indexOf(' ');
-          if (spaceIndex !== -1) {
-            const prop = trimmed.slice(0, spaceIndex);
-            const val = trimmed.slice(spaceIndex + 1);
-            cssResult += `  ${prop}: ${val};\n`;
-          }
-        }
-      });
-
-      if (currentSelector) cssResult += '}\n';
-      return cssResult;
-    }
-
-    // --- 4. INDENT-MARKUP PARSER ({#VIEW#}) ---
-    function parseIndentMarkup(markupText) {
-      const renderTarget = document.getElementById('renderTarget');
-      renderTarget.innerHTML = '';
-
-      const tempDiv = document.createElement('div');
-      tempDiv.style.height = '100%';
-      const stack = [{ indent: -1, el: tempDiv }];
-
-      const lines = markupText.split('\n');
-      lines.forEach(line => {
-        if (!line.trim()) return;
-        const indent = line.search(/\S/);
-        const content = line.trim();
-
-        const firstSpace = content.indexOf(' ');
-        let selector = firstSpace === -1 ? content : content.slice(0, firstSpace);
-        let textContent = firstSpace === -1 ? '' : content.slice(firstSpace + 1);
-
-        let tagName = 'div';
-        let className = '';
-        let idName = '';
-
-        if (selector.startsWith('.')) {
-          className = selector.slice(1);
-        } else if (selector.startsWith('#')) {
-          idName = selector.slice(1);
-        } else if (selector.includes('.')) {
-          const parts = selector.split('.');
-          tagName = parts[0];
-          className = parts.slice(1).join(' ');
-        } else {
-          tagName = selector;
-        }
-
-        const el = document.createElement(tagName);
-        if (className) el.className = className;
-        if (idName) el.id = idName;
-        if (textContent) el.textContent = textContent;
-
-        while (stack.length > 1 && stack[stack.length - 1].indent >= indent) {
-          stack.pop();
-        }
-
-        stack[stack.length - 1].el.appendChild(el);
-        stack.push({ indent, el });
-      });
-
-      renderTarget.appendChild(tempDiv);
-    }
-
-    // --- 5. CORE COMPILER & RENDER LOOP ---
-    function compileEngine() {
-      let def = '', view = '', style = '';
-
-      if (currentMode === 'aio') {
-        const rawAIO = cmAIO.getValue();
-        const parsed = parseAIO(rawAIO);
-        def = parsed.def;
-        view = parsed.view;
-        style = parsed.style;
-
-        // Sync tabbed editors quietly
-        if (!isSyncing) {
-          isSyncing = true;
-          cmDEF.setValue(def);
-          cmVIEW.setValue(view);
-          cmSTYLE.setValue(style);
-          isSyncing = false;
-        }
-      } else {
-        def = cmDEF.getValue();
-        view = cmVIEW.getValue();
-        style = cmSTYLE.getValue();
-
-        // Sync AIO editor quietly
-        if (!isSyncing) {
-          isSyncing = true;
-          cmAIO.setValue(buildAIOFromTabs(def, view, style));
-          isSyncing = false;
-        }
-      }
-
-      processDefinitions(def);
-      document.getElementById('compiledStyle').textContent = parseSassLike(style);
-      parseIndentMarkup(view);
-    }
-
-    // --- 6. TAB & MODE SWITCHING LOGIC ---
-    function switchTab(mode) {
-      currentMode = mode;
-
-      // Update button styles
-      document.querySelectorAll('#editorTabs .tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
-      });
-
-      // Toggle visible editor container
-      document.querySelectorAll('.editor-instance').forEach(inst => {
-        inst.classList.remove('active');
-      });
-      document.getElementById(`wrapper-${mode}`).classList.add('active');
-
-      // Refresh CodeMirror layout when revealed
-      setTimeout(() => {
-        if (mode === 'aio') cmAIO.refresh();
-        if (mode === 'def') cmDEF.refresh();
-        if (mode === 'view') cmVIEW.refresh();
-        if (mode === 'style') cmSTYLE.refresh();
-      }, 10);
-    }
-
-    // --- 7. EXPORT FUNCTIONS (PNG, SVG, PDF) ---
-    function exportPNG() {
-      const target = document.getElementById('captureTarget');
-      html2canvas(target, { backgroundColor: null, scale: 2 }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'imprintive-design.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      });
-    }
-
-    function exportSVG() {
-      const target = document.getElementById('captureTarget');
-      domtoimage.toSvg(target).then(dataUrl => {
-        const link = document.createElement('a');
-        link.download = 'imprintive-design.svg';
-        link.href = dataUrl;
-        link.click();
-      }).catch(err => {
-        console.error('SVG Export Error:', err);
-        alert('Gagal mengekspor SVG. Pastikan tidak ada resource CORS yang terblokir.');
-      });
-    }
-
-    function exportPDF() {
-      const target = document.getElementById('captureTarget');
-      html2canvas(target, { scale: 2 }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const { jsPDF } = window.jspdf;
-        // 360x360 px canvas ratio -> 1:1 PDF page
-        const pdf = new jsPDF({
-          orientation: 'portrait',
-          unit: 'px',
-          format: [360, 360]
-        });
-        pdf.addImage(imgData, 'PNG', 0, 0, 360, 360);
-        pdf.save('imprintive-design.pdf');
-      });
-    }
-
-    // --- 8. INITIALIZATION & CODEMIRROR SETUP ---
-    window.addEventListener('DOMContentLoaded', () => {
-      const cmOptions = {
-        theme: 'material-darker',
-        lineNumbers: true,
-        tabSize: 2,
-        indentWithTabs: false,
-        touchAndDrag: true
-      };
-
-      // Create CodeMirror instances
-      cmAIO = CodeMirror.fromTextArea(document.getElementById('code-aio'), { ...cmOptions, mode: 'htmlmixed' });
-      cmDEF = CodeMirror.fromTextArea(document.getElementById('code-def'), { ...cmOptions, mode: 'javascript' });
-      cmVIEW = CodeMirror.fromTextArea(document.getElementById('code-view'), { ...cmOptions, mode: 'htmlmixed' });
-      cmSTYLE = CodeMirror.fromTextArea(document.getElementById('code-style'), { ...cmOptions, mode: 'css' });
-
-      // Initial Value
-      cmAIO.setValue(initialAIOText);
-
-      // Event listeners for Live Compiler
-      [cmAIO, cmDEF, cmVIEW, cmSTYLE].forEach(cm => {
-        cm.on('change', () => {
-          if (!isSyncing) compileEngine();
-        });
-      });
-
-      // Initial Execution
-      compileEngine();
-    });
-  </script>
 </body>
 </html>
