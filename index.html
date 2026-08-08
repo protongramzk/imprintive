@@ -185,18 +185,26 @@
             <span class="material-symbols-outlined">aspect_ratio</span>
             <span data-i18n="btnChangeSize">Change Size</span>
           </button>
+          <button onclick="CassavaApp.openModal('modalSettings')">
+            <span class="material-symbols-outlined">settings</span>
+            <span data-i18n="btnSettings">Settings</span>
+          </button>
+          <button onclick="CassavaApp.toggleMobileEditor()" class="mobile-only-btn">
+            <span class="material-symbols-outlined">code</span>
+            <span data-i18n="btnToggleEditor">Tulis Kode</span>
+          </button>
         </div>
 
         <div class="action-control-group">
           <!-- Active page simple PNG export -->
           <button class="btn btn-primary" onclick="ExportEngine.exportSinglePNG(2)">
-            <span class="material-symbols-outlined">image</span> PNG
+            <span class="material-symbols-outlined">image</span> <span>PNG</span>
           </button>
           <button class="btn" onclick="ExportEngine.exportSingleSVG()">
-            <span class="material-symbols-outlined">code</span> SVG
+            <span class="material-symbols-outlined">code</span> <span>SVG</span>
           </button>
           <button class="btn" onclick="ExportEngine.exportSinglePDF()">
-            <span class="material-symbols-outlined">picture_as_pdf</span> PDF
+            <span class="material-symbols-outlined">picture_as_pdf</span> <span>PDF</span>
           </button>
 
           <button class="btn btn-primary" onclick="CassavaApp.openModal('modalExportEngine')">
@@ -231,6 +239,70 @@
         <div class="project-grid" id="projectListGrid">
           <!-- Populated Dynamically -->
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOG MODAL: Layout & Theme Settings -->
+  <div class="modal-overlay" id="modalSettings">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 data-i18n="modalSettings">Layout & Theme Settings</h3>
+        <button class="btn" style="min-height: auto; padding: 4px;" onclick="CassavaApp.closeModal('modalSettings')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Ambient Scheme Toggle -->
+        <div class="config-row">
+          <label data-i18n="lblTheme">Ambient Theme</label>
+          <div class="config-options">
+            <button class="config-option active" data-theme-opt="Dark" onclick="CassavaApp.applyTheme('Dark')" data-i18n="themeDark">Dark</button>
+            <button class="config-option" data-theme-opt="Light" onclick="CassavaApp.applyTheme('Light')" data-i18n="themeLight">Light</button>
+          </div>
+        </div>
+
+        <!-- Accent Palette Toggle -->
+        <div class="config-row">
+          <label data-i18n="lblPalette">Accent Palette</label>
+          <div class="palette-grid">
+            <button class="palette-btn active" data-palette-opt="Slate" onclick="CassavaApp.applyPalette('Slate')" style="background: #94a3b8;" title="Slate"></button>
+            <button class="palette-btn" data-palette-opt="Orange" onclick="CassavaApp.applyPalette('Orange')" style="background: #ff8c5a;" title="Orange"></button>
+            <button class="palette-btn" data-palette-opt="Emerald" onclick="CassavaApp.applyPalette('Emerald')" style="background: #34d399;" title="Emerald"></button>
+            <button class="palette-btn" data-palette-opt="Ocean" onclick="CassavaApp.applyPalette('Ocean')" style="background: #38bdf8;" title="Ocean"></button>
+            <button class="palette-btn" data-palette-opt="Lavender" onclick="CassavaApp.applyPalette('Lavender')" style="background: #c084fc;" title="Lavender"></button>
+          </div>
+        </div>
+
+        <!-- Density Toggle -->
+        <div class="config-row">
+          <label data-i18n="lblDensity">Density</label>
+          <div class="config-options">
+            <button class="config-option active" data-density-opt="Default" onclick="CassavaApp.applyDensity('Default')" data-i18n="densityDefault">Default</button>
+            <button class="config-option" data-density-opt="Compact" onclick="CassavaApp.applyDensity('Compact')" data-i18n="densityCompact">Compact</button>
+            <button class="config-option" data-density-opt="Comfortable" onclick="CassavaApp.applyDensity('Comfortable')" data-i18n="densityComfortable">Comfortable</button>
+          </div>
+        </div>
+
+        <!-- Radius Toggle -->
+        <div class="config-row">
+          <label data-i18n="lblRadius">Border Radius</label>
+          <div class="config-options" style="flex-wrap: wrap; height: auto;">
+            <button class="config-option" data-radius-opt="Sharp" onclick="CassavaApp.applyRadius('Sharp')" data-i18n="radiusSharp" style="padding: 4px;">Sharp</button>
+            <button class="config-option" data-radius-opt="Small" onclick="CassavaApp.applyRadius('Small')" data-i18n="radiusSmall" style="padding: 4px;">Small</button>
+            <button class="config-option active" data-radius-opt="Medium" onclick="CassavaApp.applyRadius('Medium')" data-i18n="radiusMedium" style="padding: 4px;">Medium</button>
+            <button class="config-option" data-radius-opt="Large" onclick="CassavaApp.applyRadius('Large')" data-i18n="radiusLarge" style="padding: 4px;">Large</button>
+            <button class="config-option" data-radius-opt="Pill" onclick="CassavaApp.applyRadius('Pill')" data-i18n="radiusPill" style="padding: 4px;">Pill</button>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--bg-border);">
+
+        <!-- Manage CDN Reference quick config -->
+        <button class="btn btn-primary" onclick="CassavaApp.openModal('modalCDNReferences'); CassavaApp.closeModal('modalSettings');" style="width: 100%; justify-content: center;">
+          <span class="material-symbols-outlined">language</span>
+          <span data-i18n="btnManageCDN">Manage Stylesheets</span>
+        </button>
       </div>
     </div>
   </div>

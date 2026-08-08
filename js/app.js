@@ -659,6 +659,23 @@ css "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wgh
     });
   },
 
+  toggleMobileEditor() {
+    FeedbackEngine.trigger('medium');
+    const container = document.querySelector('.app-container');
+    if (container) {
+      container.classList.toggle('show-editor-mobile');
+
+      // Refresh the currently active CodeMirror instance to render caret & lines correctly after display changes
+      setTimeout(() => {
+        const tab = this.activeEditorTab;
+        if (tab === 'aio' && this.cmAIO) this.cmAIO.refresh();
+        if (tab === 'def' && this.cmDEF) this.cmDEF.refresh();
+        if (tab === 'view' && this.cmVIEW) this.cmVIEW.refresh();
+        if (tab === 'style' && this.cmSTYLE) this.cmSTYLE.refresh();
+      }, 50);
+    }
+  },
+
   setupEventListeners() {
     // Top Brand title trigger back to dashboard list
     const brand = document.getElementById('brandLogoNav');
